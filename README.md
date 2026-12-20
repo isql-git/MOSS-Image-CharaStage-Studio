@@ -1,4 +1,4 @@
-# MOSS-Image CharaStage Studio v0.6.1 (Beta)
+# MOSS-Image CharaStage Studio v0.7.0 (Beta)
 
 **キャラクターを作って、シーンを選んで、画像を生成。**
 
@@ -95,9 +95,22 @@ WanGP連携では、生成結果を画面内に表示し、直近の画像をサ
 
 旧版を更新する場合は、追加フォルダや個人データをバックアップし、同じプラグインフォルダに上書きしてください。
 
+## 表示言語 / Display language / 界面语言
+
+日本語はHTML本体に内蔵され、言語ファイルなしで起動できます。他言語は設定 → 表示言語 → 言語ファイル読込で読み込んでください。プロンプト・キャラクター・シーンの保存データは変わりません。
+
+- [English](lang/en.json) — initial English pack; catalog labels reuse existing English prompt text.
+- [简体中文](lang/zh-CN.json) — 试译版，主要界面及部分项目已翻译；未翻译项显示日语。
+- [翻訳用テンプレート / Translation template](lang/template.json)
+- [言語ファイル仕様書 / Language pack specification](MOSS-Language-File-Spec.md)
+
+English: Open Settings → Display language → Import language file and choose the JSON. The Japanese UI is always available. Character/scene data and output prompts are unchanged. Untranslated labels fall back to Japanese. Bundled translations are preliminary.
+
+中文：打开设置 → 界面语言 → 导入语言文件，选择 JSON。日语为内置默认语言。语言切换不影响角色、场景数据或提示词。简体中文为初步试译版本。
+
 ## 取扱説明書・仕様書
 
-- [取扱説明書](MOSS-Image-CharaStage-Studio-Manual-v0.6.1.md)
+- [取扱説明書](MOSS-Image-CharaStage-Studio-Manual-v0.7.0.md)
 - [キャラクターインポート用仕様書](MOSS-Image-CharaStage-Studio-Character-JSON-Spec-v1.md)
 - [AI用シーン作成仕様書](MOSS-Scene-Plan-Spec.md)
 - [外部追加ファイル仕様書](MOSS-Additional-File-Spec.md)
@@ -106,7 +119,7 @@ WanGP連携では、生成結果を画面内に表示し、直近の画像をサ
 
 ## 注意事項
 
-- 本ツールはベータ版です。現時点では日本語UIに対応しています。
+- 本ツールはベータ版です。日本語は標準対応、外部言語ファイルは試験対応です。未翻訳項目は日本語で表示されます。
 - 本ツールはMOSS-ImageおよびWanGP本体とは独立した非公式ツールです。
 - Stable Diffusion向け出力はポジティブプロンプトのたたき台を作るための補助機能です。タグやネガティブプロンプトは使用モデルに応じて調整してください。
 - 画像生成モデルによっては、指定した左右や構図、文字などが意図どおりに表現されないことがあります。

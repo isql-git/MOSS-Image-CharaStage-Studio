@@ -260,7 +260,7 @@ class MossPromptGenerator(WAN2GPPlugin):
     def __init__(self):
         super().__init__()
         self.name = "MOSS-Image CharaStage Studio"
-        self.version = "0.6.1"
+        self.version = "0.7.0"
         self.step_range = (1, 1000)
         self.description = "MOSS prompt builder and WanGP image generation."
         self.session = None
