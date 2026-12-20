@@ -1,6 +1,6 @@
 # MOSS-Image CharaStage Studio — キャラクター単体 JSON 仕様 v1
 
-対象：MOSS-Image CharaStage Studio v0.1（キャラクターエディタの「キャラファイル読込」）。
+対象：MOSS-Image CharaStage Studio v0.6.1（キャラクターエディタの「キャラファイル読込」）。
 このファイルは画像を別のチャットのAIに渡す際、画像と一緒に渡すための仕様書です。
 AIは下記形式のUTF-8 JSONを1ファイル出力してください。解説やMarkdownのコードフェンスはJSONファイルに含めません。
 
@@ -203,13 +203,24 @@ neckline 首元、collar 襟、sleeve 袖丈、sleeveShape 袖形状、length �
 }
 ```
 
-この仕様書（アプリv0.8対応）はキャラクター単体ファイル形式v1の定義であり、アプリ自体のバージョンとは別に管理されます。今後の仕様変更はファイル形式のバージョンに反映します。
+この仕様書（アプリv0.6.1対応）はキャラクター単体ファイル形式v1の定義であり、アプリ自体のバージョンとは別に管理されます。今後の仕様変更はファイル形式のバージョンに反映します。
 
 
 ## 現在の標準カタログ
 完全一致を優先。十分に類似する場合は色・詳細で補う。明らかな類似項目がない場合は空欄または不採用。未知のIDやキー、パーツを作らないこと。
 表記：日本語 | 英文。固定IDがあるものは併記。衣装と属性の選択肢は英文が値でありIDは不要。
 bodyPaints は character の任意配列。各要素は motif, location, text, color, outline, size, font, direction, mirror（none/horizontal/vertical）, rotation（度、数値）。IDは省略可能。サイズは small/medium/large/very large。
+### 髪色の詳細（attrs の任意キー）
+hairColorUnified: yes / no。未指定なら従来の個別色を維持。bangsColor / leftHairColor / rightHairColor / backHairColor は英文色またはRGB。詳細色は次のキーと、対応する Enabled 接尾辞のキー（yes / no）を使用する。
+hairSubColor | サブカラー
+hairRootColor | 根元の色
+hairTipColor | 毛先の色
+hairGradientColor | グラデーション
+hairHighlightColor | ハイライト
+hairMeshColor | メッシュ
+hairInnerColor | インナーカラー
+hairOutlineColor | アウトラインの色
+hairShadowColor | 影の色
 ### gender 性別
 女性 | an anime-style female character
 男性 | an anime-style male character
@@ -391,6 +402,11 @@ bodyPaints は character の任意配列。各要素は motif, location, text, c
 外はね | outward-flipped hair ends
 縦ロール | ringlet curls
 大きなウェーブ | voluminous waves
+強いウェーブ | deeply wavy hair
+大きなカール | large loose curls
+艶のある髪 | glossy hair
+乾燥した髪 | dry textured hair
+硬い髪 | coarse hair
 ### hairstyle 髪型
 ツインテール | twin ponytails
 ツーサイドアップ | two side ponytails with loose hair at the back
@@ -451,6 +467,12 @@ bodyPaints は character の任意配列。各要素は motif, location, text, c
 フィッシュボーン編み | a fishtail braid
 クラウンブレイド | a crown braid
 フレンチブレイド | a French braid
+短いポニーテール | a short ponytail
+低いツインテール | low twin ponytails
+サイドツインテール | side twin ponytails
+短いツインテール | short twin ponytails
+オールバック | slicked-back hair
+三つ結び | three ponytails
 ### bangs 前髪
 ぱっつん | straight blunt bangs
 右目隠れ | side-swept bangs covering the right eye
@@ -474,6 +496,8 @@ bodyPaints は character の任意配列。各要素は motif, location, text, c
 カーテンバング | curtain bangs
 ピン留め前髪 | bangs pinned back from the forehead
 目にかかる前髪 | bangs over the eyes
+両目の間の毛束 | a lock of hair between the eyes
+ほつれ毛 | loose wisps at the hairline
 ### leftHair 左側の髪
 耳かけ | hair tucked behind the left ear
 長い横髪 | long face-framing hair on the left
@@ -488,6 +512,7 @@ bodyPaints は character の任意配列。各要素は motif, location, text, c
 姫カットの横髪 | a blunt cheek-length side lock in a hime cut on the left side
 編み込みの横髪 | a thin braid framing the side of the face on the left side
 耳を覆う横髪 | side hair loosely covering the ear on the left side
+もみあげ | sideburns
 ### rightHair 右側の髪
 耳かけ | hair tucked behind the right ear
 長い横髪 | long face-framing hair on the right
@@ -502,6 +527,7 @@ bodyPaints は character の任意配列。各要素は motif, location, text, c
 姫カットの横髪 | a blunt cheek-length side lock in a hime cut on the right side
 編み込みの横髪 | a thin braid framing the side of the face on the right side
 耳を覆う横髪 | side hair loosely covering the ear on the right side
+もみあげ | sideburns
 ### leftHairColor 左側の髪色
 黒 | jet-black
 銀 | silver
@@ -831,6 +857,10 @@ U字の毛先 | back hair forming a softly rounded U-shaped outline
 球形イヤリング | spherical earring
 タッセルピアス | tassel earring
 十字架ピアス | cross earring
+花の髪飾り | flower hair ornament
+星の髪飾り | star hair ornament
+獣耳ヘッドフォン | animal-ear headphones
+リボンヘアバンド | bow headband
 ### neck 首・胸元
 リボン | ribbon bow
 ネクタイ | necktie
@@ -912,7 +942,13 @@ Oリングチョーカー | o-ring choker
 コサージュ | corsage
 ラペルピン | lapel pin
 名札 | name tag
-### top 上半身
+鈴付きチョーカー | bell choker
+ベルトチョーカー | belt choker
+ハートのネックレス | heart necklace
+パールネックレス | pearl necklace
+首にかけたタオル | towel around the neck
+ストール | stole
+### top 上半身（インナー）
 丸襟ブラウス | round-collar blouse
 立ち襟ブラウス | stand-collar blouse
 フリルブラウス | frilled blouse
@@ -1021,7 +1057,14 @@ Aラインワンピース | A-line dress
 肩出しセーター | off-the-shoulder sweater
 アーマードドレス | armored dress
 セーラーワンピース | sailor dress
-### outer 上着
+襟付きシャツ | collared shirt
+ラグランシャツ | raglan shirt
+クロップドシャツ | cropped shirt
+フリルシャツ | frilled shirt
+クロスホルターネック | cross halter top
+オフショルダーシャツ | off-shoulder shirt
+ワッフルシャツ | waffle-knit shirt
+### outer 上半身（アウター）
 ジャケット | jacket
 カーディガン | cardigan
 コート | coat
@@ -1108,7 +1151,19 @@ MA-1風ブルゾン | bomber jacket
 オフショルダーコート | off-shoulder coat
 羽根のコート | feather coat
 フリルコート | frilled coat
-### bottom 腰・下半身
+オーバーサイズパーカー | oversized hoodie
+腰マント | waist-length cape
+毛皮のマント | fur cloak
+ファー付きケープ | fur-trimmed cape
+ノーカラーコート | collarless coat
+キルティングコート | quilted coat
+ムートンコート | shearling coat
+ライダースジャケット | motorcycle jacket
+ボアブルゾン | fleece blouson
+中綿ブルゾン | padded blouson
+ウィンドブレーカー | windbreaker
+マウンテンパーカー | mountain parka
+### bottom 下半身
 スカート | skirt
 プリーツスカート | pleated skirt
 ロングスカート | long skirt
@@ -1184,6 +1239,22 @@ Aラインスカート | A-line skirt
 体操用ブルマー | athletic bloomers
 かぼちゃパンツ | puffed bloomers
 ハイウエストスカート | high-waist skirt
+七分丈パンツ | capri pants
+ベルボトム | bell-bottom pants
+バギーパンツ | baggy pants
+デタッチドパンツ | detachable-leg pants
+カットオフジーンズ | cutoff jeans
+バレルパンツ | barrel-leg pants
+スティックパンツ | slim straight pants
+ニットパンツ | knit pants
+アンクルパンツ | ankle-length pants
+キュロットパンツ | culotte pants
+ミモレ丈スカート | mid-calf skirt
+ベロアスカート | velour skirt
+オーガンジースカート | organza skirt
+ツイードスカート | tweed skirt
+シャギースカート | shaggy fabric skirt
+サテンスカート | satin skirt
 ### overlay 胴・腰の装飾
 エプロン | apron
 フリルエプロン | frilled apron
@@ -1233,6 +1304,8 @@ Aラインスカート | A-line skirt
 帯揚げ | decorative obiage silk cloth above the obi
 チェーン付き懐中時計 | pocket watch suspended from a waist chain
 腰下げタッセル | decorative tassel hanging from the waist
+ベルトチェーン | belt chain
+ベルトポーチ | belt pouch
 ### arms 腕・手
 手袋 | glove
 腕時計 | wristwatch
@@ -1294,6 +1367,16 @@ Aラインスカート | A-line skirt
 フリル付きカフス | frilled wrist cuff
 ハンドチェーン | hand chain
 結婚指輪 | wedding ring
+指抜きグローブ | fingerless gloves
+オペラグローブ | elbow-length gloves
+ファー付き手袋 | fur-trimmed gloves
+フリル手袋 | frilled gloves
+デタッチドスリーブ | detached sleeves
+片腕デタッチドスリーブ | a single detached sleeve
+腕のリボン | arm ribbon
+手首のシュシュ | wrist scrunchie
+手首のリボン | wrist ribbon
+バングル | bangle
 ### legs 靴下・パンスト
 ショートソックス | ankle sock
 ハイソックス | knee-high sock
@@ -1430,7 +1513,16 @@ Vネック肌着 | V-neck undershirt
 ゲイター | protective lower-leg gaiter
 スパッツ（靴覆い） | short fabric spats covering the shoe instep
 足首サポーター | ankle support brace
-### feet 足元
+脚のリボン | leg ribbon
+足首のバングル | ankle bangle
+太もものバンド | thigh band
+脚のレース飾り | lace leg ornament
+足首のレース飾り | lace ankle ornament
+脚のチェーン | decorative leg chain
+脚のベルト | decorative leg belt
+脚用シュシュ | leg scrunchie
+脚のファー飾り | fur leg cuff
+### feet 靴
 ローファー | loafer
 編み上げブーツ | lace-up boot
 パンプス | pump
@@ -1515,6 +1607,24 @@ Vネック肌着 | V-neck undershirt
 インラインスケート | inline skate
 オープントゥブーツ | open-toe boot
 拍車 | spur
+ドレスシューズ | dress shoes
+オックスフォードシューズ | Oxford shoes
+ヒールスニーカー | high-heeled sneakers
+ストラップ付きハイヒール | strappy high heels
+厚底ヒール | platform heels
+ファー付きブーツ | fur-trimmed boots
+ゴム長靴 | rubber boots
+カウボーイブーツ | cowboy boots
+レースアップブーツ | lace-up boots
+アニマルスリッパ | animal slippers
+うさぎのスリッパ | rabbit slippers
+猫のスリッパ | cat slippers
+犬のスリッパ | dog slippers
+熊のスリッパ | bear slippers
+ローラースケート | roller skates
+アイススケート靴 | ice skates
+ポインテッドトゥブーツ | pointed-toe boots
+リボン付きの靴 | shoes with decorative bows
 ### accessory その他の装飾品
 ブローチ | brooch
 バッグ | bag
@@ -1688,6 +1798,25 @@ Vネック肌着 | V-neck undershirt
 歯車 | gear motif
 音符 | musical-note motif
 太陽 | sun motif
+蝶 | butterfly
+葉 | leaf
+太陽 | sun
+稲妻 | lightning bolt
+羽根 | feather
+猫の足跡 | paw print
+虎の縞 | tiger stripes
+豹の斑点 | leopard spots
+幾何学模様 | geometric pattern
+渦巻き | spiral
+波模様 | wave pattern
+点模様 | dot pattern
+縞模様 | stripes
+格子模様 | checker pattern
+迷彩 | camouflage pattern
+花の蔓 | floral vine
+レース模様 | lace motif
+傷跡風ペイント | painted scar design
+タトゥー風 | tattoo-style ornamental design
 ### ペイント位置
 胸中央 | at the center of the chest
 左胸 | on the left chest

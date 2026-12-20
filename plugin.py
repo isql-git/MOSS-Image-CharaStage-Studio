@@ -260,7 +260,8 @@ class MossPromptGenerator(WAN2GPPlugin):
     def __init__(self):
         super().__init__()
         self.name = "MOSS-Image CharaStage Studio"
-        self.version = "0.1"
+        self.version = "0.6.1"
+        self.step_range = (1, 1000)
         self.description = "MOSS prompt builder and WanGP image generation."
         self.session = None
         self.jobs = {}
@@ -304,6 +305,11 @@ class MossPromptGenerator(WAN2GPPlugin):
             names = list(inspect.signature(native["save_inputs"]).parameters)[1:]
             if len(names) != len(gen_inputs) or names[-2:] != ["state","plugin_data"]:
                 raise RuntimeError("未対応のWanGPフォームです。")
+            step_component = dict(zip(names, gen_inputs)).get("num_inference_steps")
+            low = getattr(step_component, "minimum", None)
+            high = getattr(step_component, "maximum", None)
+            if isinstance(low, (int, float)) and isinstance(high, (int, float)) and 1 <= low <= high <= 1000:
+                self.step_range = (int(low), int(high))
             excluded = {"prompt", "image_mask_guide", *native["ATTACHMENT_KEYS"]}
             selected = [(n,c) for n,c in zip(names,gen_inputs) if n not in excluded]
             live_names = [n for n,c in selected]
@@ -606,6 +612,11 @@ class MossPromptGenerator(WAN2GPPlugin):
             validate_resolution(model, f"{w}x{h}")
         if type(seed) is not int or not -1<=seed<=2147483647:
             raise ValueError("Seed値が範囲外です。")
+        steps = body.get("steps")
+        if steps is not None:
+            if type(steps) is not int or not self.step_range[0] <= steps <= self.step_range[1]:
+                raise ValueError("Step数が範囲外です。")
+            settings["num_inference_steps"] = steps
         if fmt=="bbox":
             layout=json.loads(prompt)
             if layout.get("bbox_coord_space")!="abs_centralized" or layout.get("bbox_format")!="yxyx":
@@ -637,7 +648,7 @@ class MossPromptGenerator(WAN2GPPlugin):
             return record
         @app.get("/")
         def index():
-            return FileResponse(ROOT / "MOSS-Image-CharaStage-Studio-v0.1.html", headers={"Cache-Control":"no-store"})
+            return FileResponse(ROOT / "MOSS-Image-CharaStage-Studio.html", headers={"Cache-Control":"no-store"})
         @app.get("/api/additional")
         def additional():
             files, errors = [], []
@@ -647,12 +658,12 @@ class MossPromptGenerator(WAN2GPPlugin):
             total = 0
             try:
                 for path in sorted(folder.glob("*"), key=lambda p: p.name.casefold()):
-                    if path.suffix.lower() != ".csv" or not path.is_file() or path.is_symlink():
+                    if path.suffix.lower() not in {".csv", ".json"} or not path.is_file() or path.is_symlink():
                         continue
                     try:
                         size = path.stat().st_size
                         if size > 5 * 1024 * 1024 or total + size > 25 * 1024 * 1024:
-                            raise ValueError("CSVのサイズ上限を超えました")
+                            raise ValueError("追加ファイルのサイズ上限を超えました")
                         raw = path.read_bytes()
                         total += len(raw)
                         if raw.startswith((b"\xff\xfe", b"\xfe\xff")):
@@ -677,7 +688,7 @@ class MossPromptGenerator(WAN2GPPlugin):
                 return {"ready":False, "settings_ready":False, "message":"WanGP APIの初期化待ちです。"}
             try:
                 settings, model, block = self.model_info()
-                data={"ready": True, "settings_ready":True, "model": settings["model_type"], "block": block, "max_width":model.get("max_width"), "max_height":model.get("max_height")}
+                data={"steps": settings.get("num_inference_steps"), "steps_min": self.step_range[0], "steps_max":self.step_range[1], "ready": True, "settings_ready":True, "model": settings["model_type"], "block": block, "max_width":model.get("max_width"), "max_height":model.get("max_height")}
                 try:
                     from shared.resolutions import all_global_resolution_choices, categorize_resolution, align_resolution_choices
                     presets={}
