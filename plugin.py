@@ -260,7 +260,7 @@ class MossPromptGenerator(WAN2GPPlugin):
     def __init__(self):
         super().__init__()
         self.name = "MOSS-Image CharaStage Studio"
-        self.version = "0.7.0"
+        self.version = "0.9.2"
         self.step_range = (1, 1000)
         self.description = "MOSS prompt builder and WanGP image generation."
         self.session = None
@@ -592,6 +592,76 @@ class MossPromptGenerator(WAN2GPPlugin):
         dirs=self.output_dirs()
         return dirs[0] if dirs else None
 
+    @staticmethod
+    def generation_params092(settings, model):
+        """Report only model-specific native values; never guess field identifiers."""
+        out = {}
+        for name, native in (("cfg", "guidance_scale"), ("shift", "flow_shift")):
+            value = settings.get(native)
+            if type(value) in (int, float):
+                out[name] = value
+        choices = model.get("sample_solvers", [])
+        if isinstance(choices, dict):
+            choices = list(choices)
+        if isinstance(choices, (list, tuple)):
+            out["samplers"] = [str(x[1] if isinstance(x, (list, tuple)) and len(x)==2 else x)
+                               for x in choices if isinstance(x, str) or
+                               isinstance(x, (list, tuple)) and len(x)==2]
+        if isinstance(settings.get("sample_solver"), str):
+            out["sampler"] = settings["sample_solver"]
+        if isinstance(settings.get("activated_loras"), list) and isinstance(settings.get("loras_multipliers"), str):
+            names = [x for x in settings["activated_loras"] if isinstance(x,str)]
+            weights = settings["loras_multipliers"].split()
+            out["loraNames"] = names
+            rows = []
+            for i, name in enumerate(names):
+                try:
+                    strength = float(weights[i]) if i < len(weights) else 1.0
+                    if not -10 <= strength <= 10:
+                        strength = 1.0
+                except (ValueError, OverflowError):
+                    strength = 1.0
+                rows.append({"name":name,"strength":strength})
+            out["loras"] = rows
+        return out
+
+    def apply_overrides092(self, body, settings, model):
+        overrides = body.get("overrides092", {})
+        if not isinstance(overrides, dict) or set(overrides) - {"cfg","shift","sampler","loras"}:
+            raise ValueError("生成パラメータの指定が不正です。")
+        if not overrides:
+            return
+        if body.get("override_model092") != settings.get("model_type"):
+            raise ValueError("WanGPのモデルが変更されました。設定を確認して再生成してください。")
+        available = self.generation_params092(settings, model)
+        for name, native in (("cfg","guidance_scale"),("shift","flow_shift")):
+            if name in overrides:
+                value = overrides[name]
+                if name not in available or type(value) not in (int,float) or not 0 <= value <= 100:
+                    raise ValueError(name+" の指定が不正です。")
+                settings[native] = value
+        if "sampler" in overrides:
+            value = overrides["sampler"]
+            if not isinstance(value,str) or value not in available.get("samplers",[]) or "sample_solver" not in settings:
+                raise ValueError("モデルで使用できないSolverです。")
+            settings["sample_solver"] = value
+        if "loras" in overrides:
+            rows=overrides["loras"]
+            if "loras" not in available or not isinstance(rows,list) or len(rows)>30:
+                raise ValueError("LoRA指定が不正です。")
+            names=[]; weights=[]
+            for row in rows:
+                if not isinstance(row,dict):
+                    raise ValueError("LoRA指定が不正です。")
+                name,weight=row.get("name"),row.get("strength")
+                if not isinstance(name,str) or len(name)>500 or not name or name in names or type(weight) not in (int,float) or not -10<=weight<=10:
+                    raise ValueError("LoRA名または強度が不正です。")
+                if name not in available.get("loraNames",[]) and (Path(name).name!=name or "/" in name or "\\" in name or ":" in name or Path(name).suffix.lower() not in {".safetensors",".pt",".ckpt",".bin"}):
+                    raise ValueError("LoRAファイル名が不正です。")
+                names.append(name);weights.append(str(weight))
+            settings["activated_loras"]=names
+            settings["loras_multipliers"]=" ".join(weights)
+
     def prepare_task(self, body, settings, model):
         block = max(1, int(model.get("vae_block_size",16)))
         prompt = body["prompt"]
@@ -617,6 +687,7 @@ class MossPromptGenerator(WAN2GPPlugin):
             if type(steps) is not int or not self.step_range[0] <= steps <= self.step_range[1]:
                 raise ValueError("Step数が範囲外です。")
             settings["num_inference_steps"] = steps
+        self.apply_overrides092(body, settings, model)
         if fmt=="bbox":
             layout=json.loads(prompt)
             if layout.get("bbox_coord_space")!="abs_centralized" or layout.get("bbox_format")!="yxyx":
@@ -625,6 +696,11 @@ class MossPromptGenerator(WAN2GPPlugin):
             settings["prompt_enhancer"] = ""
         if seed == -1:
             seed = secrets.randbelow(2147483648)
+        if "negative_prompt" in body:
+            negative = body["negative_prompt"]
+            if not isinstance(negative, str) or len(negative) > 200000:
+                raise ValueError("ネガティブプロンプトが不正です。")
+            settings["negative_prompt"] = negative
         settings.update(prompt=prompt, resolution=f"{w}x{h}", seed=seed)
         for key in ("batch_size", "repeat_generation"):
             if key in settings:
@@ -689,6 +765,7 @@ class MossPromptGenerator(WAN2GPPlugin):
             try:
                 settings, model, block = self.model_info()
                 data={"steps": settings.get("num_inference_steps"), "steps_min": self.step_range[0], "steps_max":self.step_range[1], "ready": True, "settings_ready":True, "model": settings["model_type"], "block": block, "max_width":model.get("max_width"), "max_height":model.get("max_height")}
+                data["params092"] = self.generation_params092(settings, model)
                 try:
                     from shared.resolutions import all_global_resolution_choices, categorize_resolution, align_resolution_choices
                     presets={}

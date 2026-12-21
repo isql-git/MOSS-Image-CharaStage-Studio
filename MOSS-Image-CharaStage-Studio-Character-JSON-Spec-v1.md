@@ -2096,3 +2096,7 @@ custom | 自由設定
 腰 | at the waist
 左手 | in the left hand
 右手 | in the right hand
+
+## v0.8.0 任意追加キー
+
+character の extra（英文自由記述）、extraEnabled（boolean）、negative08（英文）、negativeEnabled08（boolean）、charUser08（配列: id, name, ja, en, enabled）。省略可。

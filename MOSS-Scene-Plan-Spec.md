@@ -1722,3 +1722,9 @@
 | v04_groupphoto | 集合写真を撮る | {ALL} pose together for a group photograph. | 4 |
 | v04_groupcircle | 輪になって手をつなぐ | {ALL} join hands in a circle. | 4 |
 | v04_groupwave | みんなで手を振る | {ALL} wave together. | 4 |
+
+
+## v0.9.0 状態追加項目
+
+- status の任意項目: color（色の英文またはRGB）、transparency（0～100、未指定はnull）、flowDirection（方向の英文）、amount（量の英文）、force（勢いの英文）。状態の部位は location に指定。成人向けの非性的な入浴状態 bathAdult09 は、成人と明示されている場合のみ適用。
+- 新規状態ID: liquidDrip09, liquidFlow09, splash09, spray09, crumbs09, bathAdult09。行動ID: spitDrink09, spitNose09, blowDrink09。最新の一覧はアプリから出力してください。
