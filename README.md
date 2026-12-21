@@ -158,7 +158,7 @@ English: Open Settings → Display language → Import language file and choose 
 
 ## 取扱説明書・仕様書
 
-- [取扱説明書](MOSS-Image-CharaStage-Studio-Manual-v0.8.1.md)
+- [取扱説明書](MOSS-Image-CharaStage-Studio-Manual-v0.9.2.md)
 - [キャラクターインポート用仕様書](MOSS-Image-CharaStage-Studio-Character-JSON-Spec-v1.md)
 - [AI用シーン作成仕様書](MOSS-Scene-Plan-Spec.md)
 - [外部追加ファイル仕様書](MOSS-Additional-File-Spec.md)
